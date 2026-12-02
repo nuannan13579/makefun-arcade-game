@@ -88,7 +88,7 @@ function dressScene(w, extras) {
 function stageShot(name, seed) {
   if (name === 'title') {
     screen = 'title';
-    titleTick = 160;
+    titleTick = 140; // a blink phase where the launch prompt is lit
     return;
   }
   if (name === 'battle') {
@@ -125,6 +125,8 @@ function stageShot(name, seed) {
   world.downBy = 'CINDER DART';
   world.lives = 0;
   world.phase = 'over';
+  world.player.alive = false; // the skiff is gone; only its score remains
+  world.tick = 1280; // a blink phase where the fly-again prompt is lit
   hiScore = 41200;
   screen = 'over';
 }
