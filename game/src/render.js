@@ -44,6 +44,17 @@ export function drawBattle(ctx, world, hiScore) {
   }
   ctx.globalAlpha = 1;
 
+  // Score popups float up from each kill.
+  ctx.font = 'bold 15px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const pp of world.popups) {
+    ctx.globalAlpha = Math.min(1, pp.life / 22);
+    ctx.fillStyle = '#ffe9a8';
+    ctx.fillText(pp.text, pp.x, pp.y);
+  }
+  ctx.globalAlpha = 1;
+
   const p = world.player;
   if (p.alive) {
     const blink = world.tick < p.invulnUntil && Math.floor(world.tick / 5) % 2 === 0;

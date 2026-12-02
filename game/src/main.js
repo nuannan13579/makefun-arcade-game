@@ -38,14 +38,14 @@ function autopilot(w) {
       let target = null;
       let best = Infinity;
       for (const e of w.enemies) {
-        const d = Math.abs(e.x - p.x) + Math.abs(e.y - p.y);
+        // Hunt what is low and close; otherwise drift back to mid-field.
+        const d = Math.abs(e.x - p.x) + Math.abs(e.y - p.y) * 0.4;
         if (d < best) { best = d; target = e; }
       }
       let x = 0;
-      if (target) {
-        if (target.x > p.x + 10) x = 1;
-        else if (target.x < p.x - 10) x = -1;
-      }
+      const goalX = target ? target.x : 480;
+      if (goalX > p.x + 10) x = 1;
+      else if (goalX < p.x - 10) x = -1;
       return { x, y: 0 };
     },
     mouse: { seen: false, x: 0, y: 0, down: false },
@@ -69,6 +69,22 @@ function stageBattle(seed, wave, ticks) {
   return w;
 }
 
+// Hand-place a few wraiths, pellets and a falling core so the frozen frame
+// shows the game's full vocabulary at once, wherever the simulation stopped.
+function dressScene(w, extras) {
+  for (const [kind, x, y] of extras) {
+    w.spawnEnemy(kind, x);
+    const e = w.enemies[w.enemies.length - 1];
+    e.y = y;
+  }
+  w.enemyBullets.push(
+    { x: w.player.x - 90, y: w.player.y - 150, vx: 0.6, vy: 3.1, r: 5 },
+    { x: w.player.x + 120, y: w.player.y - 210, vx: -0.4, vy: 3.1, r: 5 },
+  );
+  w.cores.push({ x: w.player.x + 170, y: w.player.y - 260, vy: 1.6, kind: 'spread', phase: 1 });
+  w.popups.push({ x: w.player.x - 40, y: w.player.y - 190, text: '+75', life: 40 });
+}
+
 function stageShot(name, seed) {
   if (name === 'title') {
     screen = 'title';
@@ -76,17 +92,27 @@ function stageShot(name, seed) {
     return;
   }
   if (name === 'battle') {
-    world = stageBattle(seed, 3, 430);
+    world = stageBattle(seed, 3, 300);
+    world.score = 4860;
     world.lives = 2;
     world.multiplier = 2.25;
+    dressScene(world, [
+      ['drifter', 300, 150], ['drifter', 660, 110], ['weaver', 520, 230],
+      ['dart', 760, 300], ['splitter', 210, 330],
+    ]);
     screen = 'play';
     return;
   }
   if (name === 'storm') {
-    world = stageBattle(seed, 7, 520);
+    world = stageBattle(seed, 7, 380);
+    world.score = 21930;
     world.lives = 1;
     world.multiplier = 3.5;
     world.power = { kind: 'spread', until: world.tick + 9999 };
+    dressScene(world, [
+      ['bulwark', 480, 120], ['weaver', 240, 260], ['splitter', 700, 210],
+      ['drifter', 590, 330], ['dart', 150, 380],
+    ]);
     screen = 'play';
     return;
   }

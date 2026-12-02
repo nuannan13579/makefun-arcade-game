@@ -34,6 +34,7 @@ export class World {
     this.enemyBullets = [];
     this.enemies = [];
     this.particles = [];
+    this.popups = [];
     this.cores = [];
     this.announce = '';
     this.announceUntil = 0;
@@ -108,6 +109,8 @@ export class World {
     this.kills++;
     const gained = Math.round(e.score * this.multiplier);
     this.score += gained;
+    // A floating score popup where the wraith fell: the kill pays visibly.
+    this.popups.push({ x: e.x, y: e.y, text: `+${gained}`, life: 42 });
     this.burst(e.x, e.y, '#ffb03a', e.kind === 'bulwark' ? 30 : 12);
     this.audio.enemyDown();
     if (e.kind === 'splitter') {
@@ -314,6 +317,13 @@ export class World {
         }
       }
     }
+
+    // --- score popups ------------------------------------------------------
+    for (const pp of this.popups) {
+      pp.y -= 0.9;
+      pp.life--;
+    }
+    this.popups = this.popups.filter((pp) => pp.life > 0);
 
     // --- particles -------------------------------------------------------
     for (const pt of this.particles) {

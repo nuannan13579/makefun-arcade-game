@@ -9,7 +9,7 @@ const W = 960;
 export function buildWave(n, rng) {
   const events = [];
   let at = 30;
-  const gap = () => Math.max(16, 44 - n * 2);
+  const gap = () => Math.max(13, 36 - n * 2);
 
   const add = (kind, count, dx = 0) => {
     for (let i = 0; i < count; i++) {
@@ -18,7 +18,7 @@ export function buildWave(n, rng) {
     }
   };
 
-  add('drifter', 4 + n);
+  add('drifter', 5 + n);
   if (n >= 2) add('dart', 2 + n);
   if (n >= 3) add('weaver', 1 + Math.floor(n / 2));
   if (n >= 4) add('splitter', Math.floor(n / 2));
